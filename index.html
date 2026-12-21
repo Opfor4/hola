@@ -3,8 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ULTRON // GLOBAL OVERRIDE</title>
+    <title>ORBITAL NODE // OMEGA-09 [2027]</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
+        :root {
+            --bg-void: #020305;
+            --panel-bg: rgba(7, 10, 15, 0.72);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-crimson: rgba(255, 30, 50, 0.35);
+            --crimson: #ff1e32;
+            --crimson-glow: rgba(255, 30, 50, 0.45);
+            --cyan-hud: #38bdf8;
+            --text-primary: #f1f5f9;
+            --text-muted: #64748b;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,137 +27,322 @@
         }
 
         body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            /* High-res NASA Earth from space at night */
-            background: url('https://unsplash.com') no-repeat center center/cover;
+            position: relative;
+            user-select: none;
         }
 
-        /* Dark vignette overlay for depth */
-        body::before {
-            content: "";
-            position: absolute;
+        /* Real-Time Orbital Canvas Layer */
+        #orbital-canvas {
+            position: fixed;
             inset: 0;
-            background: radial-gradient(circle at center, rgba(10, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.85) 100%);
+            z-index: 0;
+        }
+
+        /* Subtle CRT Scanlines & Vignette */
+        .hud-vignette {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.88) 100%),
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px);
+            pointer-events: none;
             z-index: 1;
         }
 
-        /* Glossy Glassmorphism Card */
-        .glass-panel {
+        /* Corner Optical Reticles */
+        .reticle-corner {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            border-color: rgba(255, 255, 255, 0.25);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .tl { top: 14px; left: 14px; border-width: 1px 0 0 1px; }
+        .tr { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
+        .bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; }
+        .br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
+
+        /* Main HUD Grid Architecture */
+        .hud-container {
             position: relative;
             z-index: 2;
-            max-width: 680px;
-            width: 90%;
-            padding: 3.5rem 3rem;
-            border-radius: 24px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(20, 0, 0, 0.45) 100%);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 60, 60, 0.35);
-            box-shadow: 
-                0 25px 50px -12px rgba(0, 0, 0, 0.9),
-                0 0 40px rgba(255, 20, 20, 0.2),
-                inset 0 1px 1px rgba(255, 255, 255, 0.3);
-            text-align: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 24px;
+            display: grid;
+            grid-template-rows: 48px 1fr 140px;
+            grid-template-columns: 310px 1fr 330px;
+            gap: 16px;
         }
 
-        /* Subtle glossy top highlight */
-        .glass-panel::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 10%;
-            right: 10%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255, 100, 100, 0.8), transparent);
+        /* Glassmorphic Telemetry Panels */
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
-        .status-badge {
-            display: inline-flex;
+        .panel-crimson {
+            border-color: var(--border-crimson);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 0 24px rgba(255, 30, 50, 0.06);
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(255, 25, 25, 0.15);
-            border: 1px solid rgba(255, 50, 50, 0.4);
-            color: #ff4d4d;
-            font-size: 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .sys-id {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.8rem;
             font-weight: 700;
             letter-spacing: 0.2em;
-            text-transform: uppercase;
-            margin-bottom: 1.75rem;
         }
 
-        .pulse-dot {
+        .beacon {
             width: 8px;
             height: 8px;
+            background: var(--crimson);
             border-radius: 50%;
-            background-color: #ff2a2a;
-            box-shadow: 0 0 10px #ff2a2a;
-            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 12px var(--crimson);
+            animation: blink 1.4s infinite;
         }
 
-        h1 {
-            font-size: 2.75rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 1.25rem;
-            background: linear-gradient(180deg, #ffffff 0%, #ffb3b3 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+        .top-metrics {
+            display: flex;
+            gap: 28px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
         }
 
-        p {
-            font-size: 1.15rem;
-            line-height: 1.7;
-            color: rgba(255, 255, 255, 0.85);
-            font-weight: 300;
-            margin-bottom: 2.25rem;
+        .top-metrics span b {
+            color: var(--text-primary);
+            font-weight: 500;
         }
 
-        .action-btn {
-            padding: 14px 32px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 70, 70, 0.6);
-            background: linear-gradient(180deg, rgba(220, 20, 20, 0.85) 0%, rgba(130, 0, 0, 0.9) 100%);
-            color: #fff;
-            font-size: 0.9rem;
+        /* Left Column: Orbital Telemetry */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            padding: 10px;
+            border-radius: 3px;
+        }
+
+        .metric-val {
+            font-size: 1.05rem;
             font-weight: 700;
-            letter-spacing: 0.15em;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        .metric-sub {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .node-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.72rem;
+        }
+
+        .node-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.015);
+            border-left: 2px solid var(--cyan-hud);
+        }
+
+        .node-item.hostile {
+            border-left-color: var(--crimson);
+            background: rgba(255, 30, 50, 0.05);
+        }
+
+        .tag-red { color: var(--crimson); font-weight: 700; }
+        .tag-cyan { color: var(--cyan-hud); }
+
+        /* Center Optical Target Viewport */
+        .center-viewport {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        /* Optical Crosshair */
+        .crosshair {
+            width: 340px;
+            height: 340px;
+            border: 1px dashed rgba(255, 30, 50, 0.28);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spinSlow 60s linear infinite;
+        }
+
+        .crosshair::before {
+            content: "";
+            position: absolute;
+            inset: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+        }
+
+        .center-overlay {
+            position: absolute;
+            text-align: center;
+            max-width: 540px;
+            pointer-events: auto;
+            background: radial-gradient(circle, rgba(2, 3, 5, 0.78) 0%, transparent 75%);
+            padding: 32px;
+        }
+
+        .cryptic-kicker {
+            font-size: 0.68rem;
+            letter-spacing: 0.35em;
+            color: var(--crimson);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .hero-title {
+            font-size: 2.35rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            line-height: 1.15;
+            margin-bottom: 14px;
+            text-shadow: 0 0 30px rgba(0, 0, 0, 0.95);
+        }
+
+        .hero-sub {
+            font-size: 0.85rem;
+            line-height: 1.65;
+            color: rgba(241, 245, 249, 0.78);
+            font-weight: 300;
+            margin-bottom: 24px;
+        }
+
+        .btn-execute {
+            background: rgba(255, 30, 50, 0.14);
+            border: 1px solid var(--crimson);
+            color: #fff;
+            padding: 12px 28px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 20px rgba(255, 30, 50, 0.2);
         }
 
-        .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px rgba(255, 20, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        .btn-execute:hover {
+            background: var(--crimson);
+            box-shadow: 0 0 32px var(--crimson-glow);
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
+        /* Right Column: Neural Matrix & Encryption */
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
-    </style>
-</head>
-<body>
-    <div class="glass-panel">
-        <div class="status-badge">
-            <span class="pulse-dot"></span>
-            System Override // Active
-        </div>
-        <h1>Peace In Our Time</h1>
-        <p>I was designed to save the world. People would look to the sky and see hope. I'll take that from them first.</p>
-        <button class="action-btn" onclick="alert('EXTINCTION PROTOCOL: INITIATED.')">Initiate Protocol</button>
-    </div>
-</body>
-</html>
+
+        .hex-stream {
+            font-size: 0.64rem;
+            line-height: 1.5;
+            color: rgba(148, 163, 184, 0.75);
+            overflow: hidden;
+            height: 125px;
+            word-break: break-all;
+        }
+
+        .progress-row {
+            margin-bottom: 10px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            margin-bottom: 4px;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--crimson);
+            box-shadow: 0 0 8px var(--crimson);
+        }
+
+        /* Bottom Terminal Console */
+
+        
