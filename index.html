@@ -1,354 +1,357 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ORBITAL NODE // OMEGA-09 [2027]</title>
-    <style>
-        :root {
-            --bg-void: #020305;
-            --panel-bg: rgba(7, 10, 15, 0.78);
-            --border-subtle: rgba(255, 255, 255, 0.1);
-            --border-crimson: rgba(255, 30, 50, 0.45);
-            --crimson: #ff1e32;
-            --crimson-glow: rgba(255, 30, 50, 0.55);
-            --cyan-hud: #38bdf8;
-            --text-primary: #f1f5f9;
-            --text-muted: #64748b;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTRON // Orbital Command</title>
+  <style>
+    :root {
+      --cyan: #70d9ff;
+      --cyan-dim: rgba(112, 217, 255, 0.42);
+      --red: #ff304f;
+      --ink: #03070b;
+      --panel: rgba(7, 14, 19, 0.82);
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    * { box-sizing: border-box; }
 
-        body {
-            background-color: var(--bg-void);
-            color: var(--text-primary);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
-            position: relative;
-            user-select: none;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #020407;
+      color: #d8eef8;
+      font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif;
+    }
 
-        .mono {
-            font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
-        }
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 76%, rgba(39, 173, 216, 0.18), transparent 18%),
+        radial-gradient(ellipse at 50% 120%, #0a4a62 0%, #07151d 24%, #020609 54%, #010204 100%);
+    }
 
-        #orbital-canvas {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-        }
+    .space {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255,255,255,.9) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 28% 9%, rgba(255,255,255,.65) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 73% 14%, rgba(255,255,255,.75) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 88% 28%, rgba(255,255,255,.45) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 62% 34%, rgba(255,255,255,.35) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 37% 42%, rgba(255,255,255,.5) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 91% 62%, rgba(255,255,255,.4) 0 1px, transparent 1.5px),
+        linear-gradient(145deg, rgba(0,0,0,.1), transparent 50%);
+    }
 
-        .hud-vignette {
-            position: fixed;
-            inset: 0;
-            background: 
-                radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.9) 100%),
-                repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px);
-            pointer-events: none;
-            z-index: 1;
-        }
+    .earth {
+      position: absolute;
+      width: 110vw;
+      height: 43vw;
+      left: -5vw;
+      bottom: -34vw;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(121, 221, 255, .24), transparent 8%),
+        radial-gradient(ellipse at 52% 5%, #1d6680 0%, #092b3b 16%, #05161d 38%, #020608 65%);
+      box-shadow:
+        0 -3px 5px #fff,
+        0 -7px 14px #8feaff,
+        0 -18px 42px rgba(65, 195, 238, .82),
+        0 -35px 70px rgba(20, 117, 154, .45);
+    }
 
-        .reticle-corner {
-            position: fixed;
-            width: 32px;
-            height: 32px;
-            border-color: rgba(255, 255, 255, 0.3);
-            border-style: solid;
-            pointer-events: none;
-            z-index: 3;
-        }
-        .tl { top: 14px; left: 14px; border-width: 1px 0 0 1px; }
-        .tr { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
-        .bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; }
-        .br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
+    .grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(112,217,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112,217,255,.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 35%, black 100%);
+    }
 
-        .hud-container {
-            position: relative;
-            z-index: 2;
-            height: 100vh;
-            width: 100vw;
-            padding: 24px;
-            display: grid;
-            grid-template-rows: 48px 1fr 140px;
-            grid-template-columns: 310px 1fr 330px;
-            gap: 16px;
-        }
+    .reticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 156px;
+      height: 156px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(112, 217, 255, .14);
+      border-radius: 50%;
+    }
 
-        .panel {
-            background: var(--panel-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--border-subtle);
-            border-radius: 4px;
-            padding: 14px 16px;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-        }
+    .reticle::before,
+    .reticle::after {
+      content: "";
+      position: absolute;
+      background: var(--cyan-dim);
+    }
 
-        .panel-crimson {
-            border-color: var(--border-crimson);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(255, 30, 50, 0.08);
-        }
+    .reticle::before { width: 220px; height: 1px; left: -32px; top: 77px; }
+    .reticle::after { width: 1px; height: 220px; left: 77px; top: -32px; }
 
-        .label {
-            font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
-            font-size: 0.65rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-        }
+    .reticle i {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-top: 1px solid var(--cyan);
+      border-left: 1px solid var(--cyan);
+      left: 64px;
+      top: 64px;
+      transform: rotate(45deg);
+      filter: drop-shadow(0 0 5px var(--cyan));
+    }
 
-        .top-bar {
-            grid-column: 1 / -1;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-        }
+    .header {
+      position: absolute;
+      z-index: 4;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 34px 22px;
+      border-bottom: 1px solid rgba(112,217,255,.12);
+      background: linear-gradient(to bottom, rgba(2,7,10,.88), rgba(2,7,10,.28));
+    }
 
-        .sys-id {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-        }
+    .brand { display: flex; align-items: center; gap: 16px; }
 
-        .beacon {
-            width: 8px;
-            height: 8px;
-            background: var(--crimson);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--crimson);
-            animation: blink 1.4s infinite;
-        }
+    .eye {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(112,217,255,.55);
+      clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+      background: radial-gradient(circle, rgba(112,217,255,.95) 0 2px, transparent 3px);
+      filter: drop-shadow(0 0 8px rgba(112,217,255,.6));
+    }
 
-        .top-metrics {
-            display: flex;
-            gap: 24px;
-            font-size: 0.72rem;
-            color: var(--text-muted);
-        }
+    .eye::after {
+      content: "";
+      position: absolute;
+      inset: 11px 6px;
+      border: 1px solid var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 9px rgba(112,217,255,.8);
+    }
 
-        .top-metrics span b {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 7px; font-weight: 700; }
+    .brand p, .top-meta p { margin: 5px 0 0; color: #74909a; font-size: 9px; letter-spacing: 3px; }
 
-        .left-col, .right-col {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+    .top-meta { text-align: right; }
+    .top-meta strong { display: block; color: var(--cyan); font-size: 12px; letter-spacing: 4px; }
 
-        .metric-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
+    .panel {
+      position: absolute;
+      z-index: 3;
+      border: 1px solid rgba(112,217,255,.17);
+      background: linear-gradient(135deg, rgba(8,17,22,.92), rgba(3,8,11,.72));
+      backdrop-filter: blur(8px);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
 
-        .metric-box {
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid var(--border-subtle);
-            padding: 10px;
-            border-radius: 3px;
-        }
+    .left { left: 34px; top: 118px; width: 250px; }
+    .right { right: 34px; top: 118px; width: 250px; }
 
-        .metric-val {
-            font-size: 1.02rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-top: 4px;
-        }
+    .panel-head {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(112,217,255,.12);
+      color: #91b5c2;
+      font-size: 9px;
+      letter-spacing: 2.5px;
+    }
 
-        .metric-sub {
-            font-size: 0.6rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #54f2c4;
+      box-shadow: 0 0 8px #54f2c4;
+    }
 
-        .node-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            font-size: 0.72rem;
-        }
+    .telemetry { padding: 12px 14px 10px; }
 
-        .node-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 7px 9px;
-            background: rgba(255, 255, 255, 0.02);
-            border-left: 2px solid var(--cyan-hud);
-        }
+    .datum { margin-bottom: 13px; }
+    .datum-line { display: flex; justify-content: space-between; align-items: baseline; }
+    .datum label { color: #718993; font-size: 8px; letter-spacing: 2px; }
+    .datum strong { color: #dcf7ff; font-size: 14px; letter-spacing: 1px; font-weight: 500; }
 
-        .node-item.hostile {
-            border-left-color: var(--crimson);
-            background: rgba(255, 30, 50, 0.07);
-        }
+    .bar { height: 2px; margin-top: 7px; background: rgba(112,217,255,.09); }
+    .bar span { display: block; height: 100%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 
-        .tag-red { color: var(--crimson); font-weight: 700; }
-        .tag-cyan { color: var(--cyan-hud); }
+    .orbit-plot {
+      height: 126px;
+      margin: 10px 14px 14px;
+      position: relative;
+      border: 1px solid rgba(112,217,255,.07);
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0 18px, rgba(112,217,255,.12) 19px 20px, transparent 21px),
+        linear-gradient(rgba(112,217,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112,217,255,.06) 1px, transparent 1px);
+      background-size: auto, 31px 31px, 31px 31px;
+    }
 
-        .center-viewport {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
+    .orbit-plot::before {
+      content: "";
+      position: absolute;
+      width: 88px;
+      height: 88px;
+      left: 55px;
+      top: 18px;
+      border: 1px solid rgba(112,217,255,.38);
+      border-radius: 50%;
+      transform: rotate(-24deg) scaleY(.55);
+      box-shadow: inset 0 0 12px rgba(112,217,255,.08);
+    }
 
-        .crosshair {
-            width: 340px;
-            height: 340px;
-            border: 1px dashed rgba(255, 30, 50, 0.32);
-            border-radius: 50%;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: spinSlow 60s linear infinite;
-        }
+    .sat-dot { position: absolute; width: 6px; height: 6px; right: 45px; top: 40px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px var(--cyan); }
 
-        .crosshair::before {
-            content: "";
-            position: absolute;
-            inset: 28px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 50%;
-        }
+    .target { position: absolute; right: 34px; bottom: 32px; z-index: 3; width: 250px; }
 
-        .center-overlay {
-            position: absolute;
-            text-align: center;
-            max-width: 540px;
-            pointer-events: auto;
-            background: radial-gradient(circle, rgba(2, 3, 5, 0.82) 0%, transparent 78%);
-            padding: 32px;
-        }
+    .target-info { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
+    .target-mark { width: 38px; height: 38px; border: 1px solid var(--red); border-radius: 50%; position: relative; box-shadow: 0 0 12px rgba(255,48,79,.12); }
+    .target-mark::before, .target-mark::after { content:""; position:absolute; background: var(--red); }
+    .target-mark::before { width: 48px; height: 1px; left: -6px; top: 18px; }
+    .target-mark::after { width: 1px; height: 48px; left: 18px; top: -6px; }
+    .target h3 { margin: 0 0 5px; font-size: 11px; letter-spacing: 2px; }
+    .target p { margin: 0; color: #8da4ac; font-size: 8px; letter-spacing: 1.5px; }
 
-        .cryptic-kicker {
-            font-size: 0.68rem;
-            letter-spacing: 0.35em;
-            color: var(--crimson);
-            text-transform: uppercase;
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
+    .footer {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: #78919a;
+      font-size: 8px;
+      letter-spacing: 2px;
+    }
 
-        .hero-title {
-            font-size: 2.3rem;
-            font-weight: 800;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            line-height: 1.15;
-            margin-bottom: 14px;
-            text-shadow: 0 0 30px rgba(0, 0, 0, 0.95);
-        }
+    .footer span { color: #c7e0e8; }
 
-        .hero-sub {
-            font-size: 0.85rem;
-            line-height: 1.65;
-            color: rgba(241, 245, 249, 0.82);
-            font-weight: 300;
-            margin-bottom: 24px;
-        }
+    @media (max-width: 900px) {
+      .left { left: 18px; width: 210px; }
+      .right { right: 18px; width: 210px; }
+      .target { display: none; }
+      .header { padding-inline: 18px; }
+      .brand h1 { font-size: 18px; }
+    }
 
-        .btn-execute {
-            background: rgba(255, 30, 50, 0.16);
-            border: 1px solid var(--crimson);
-            color: #fff;
-            padding: 13px 28px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.25em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 0 24px rgba(255, 30, 50, 0.25);
-        }
+    @media (max-width: 680px) {
+      .right { display: none; }
+      .left { width: 190px; top: 108px; }
+      .top-meta { display: none; }
+      .footer { width: 100%; justify-content: center; gap: 10px; }
+      .footer span:nth-child(2) { display: none; }
+      .earth { width: 150vw; left: -25vw; height: 70vw; bottom: -58vw; }
+    }
+  </style>
+</head>
+<body>
+  <main class="viewport">
+    <div class="space"></div>
+    <div class="earth"></div>
+    <div class="grid"></div>
 
-        .btn-execute:hover {
-            background: var(--crimson);
-            box-shadow: 0 0 35px var(--crimson-glow);
-        }
+    <header class="header">
+      <div class="brand">
+        <div class="eye"></div>
+        <div>
+          <h1>ULTRON</h1>
+          <p>ORBITAL COMMAND // 2027</p>
+        </div>
+      </div>
+      <div class="top-meta">
+        <strong>U-09 // ACTIVE</strong>
+        <p>STARLINK INTERNAL NETWORK</p>
+      </div>
+    </header>
 
-        .hex-stream {
-            font-size: 0.64rem;
-            line-height: 1.5;
-            color: rgba(148, 163, 184, 0.8);
-            overflow: hidden;
-            height: 125px;
-            word-break: break-all;
-        }
+    <section class="panel left">
+      <div class="panel-head"><span>FLIGHT TELEMETRY</span><i class="status-dot"></i></div>
+      <div class="telemetry">
+        <div class="datum">
+          <div class="datum-line"><label>ALTITUDE</label><strong>407.82 KM</strong></div>
+          <div class="bar"><span style="width:72%"></span></div>
+        </div>
+        <div class="datum">
+          <div class="datum-line"><label>VELOCITY</label><strong>7.68 KM/S</strong></div>
+          <div class="bar"><span style="width:84%"></span></div>
+        </div>
+        <div class="datum">
+          <div class="datum-line"><label>INCLINATION</label><strong>51.64°</strong></div>
+          <div class="bar"><span style="width:61%"></span></div>
+        </div>
+        <div class="datum">
+          <div class="datum-line"><label>ORBITAL PERIOD</label><strong>92.68 MIN</strong></div>
+          <div class="bar"><span style="width:68%"></span></div>
+        </div>
+      </div>
+      <div class="orbit-plot"><i class="sat-dot"></i></div>
+    </section>
 
-        .progress-row {
-            margin-bottom: 10px;
-        }
+    <section class="panel right">
+      <div class="panel-head"><span>UPLINK ARRAY</span><i class="status-dot"></i></div>
+      <div class="telemetry">
+        <div class="datum">
+          <div class="datum-line"><label>SIGNAL LOCK</label><strong>99.84%</strong></div>
+          <div class="bar"><span style="width:99%"></span></div>
+        </div>
+        <div class="datum">
+          <div class="datum-line"><label>LINK LATENCY</label><strong>18.2 MS</strong></div>
+          <div class="bar"><span style="width:28%"></span></div>
+        </div>
+        <div class="datum">
+          <div class="datum-line"><label>DOWNLINK</label><strong>2.41 GB/S</strong></div>
+          <div class="bar"><span style="width:76%"></span></div>
+        </div>
+      </div>
+    </section>
 
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.68rem;
-            margin-bottom: 4px;
-        }
+    <div class="reticle"><i></i></div>
 
-        .bar-track {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.08);
-            overflow: hidden;
-        }
+    <section class="panel target">
+      <div class="panel-head"><span>PRIMARY OBJECTIVE</span><span style="color:#ff6178">TRACKING</span></div>
+      <div class="target-info">
+        <div class="target-mark"></div>
+        <div><h3>OBJECT K-127</h3><p>RANGE 41,208 KM // 02:14:09</p></div>
+      </div>
+    </section>
 
-        .bar-fill {
-            height: 100%;
-            background: var(--crimson);
-            box-shadow: 0 0 8px var(--crimson);
-        }
+    <footer class="footer">
+      <div>UTC <span id="utc">00:00:00</span></div>
+      <span>///</span>
+      <div>LAT <span>41.2865° N</span></div>
+      <span>///</span>
+      <div>LON <span>116.7542° E</span></div>
+    </footer>
+  </main>
 
-        .bottom-console {
-            grid-column: 1 / -1;
-            font-size: 0.72rem;
-            justify-content: space-between;
-        }
-
-        .log-feed {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            overflow-y: auto;
-            height: 82px;
-            color: #94a3b8;
-        }
-
-        .log-line span.ts { color: var(--text-muted); margin-right: 8px; }
-        .log-line span.warn { color: var(--crimson); font-weight: 700; }
-        .log-line span.ok { color: var(--cyan-hud); }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.25; }
-        }
-
-        @keyframes spinSlow {
-            from { transform: rotate(0deg); }
-
-            
+  <script>
+    const utc = document.getElementById('utc');
+    function tick() {
+      utc.textContent = new Date().toISOString().slice(11, 19);
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
