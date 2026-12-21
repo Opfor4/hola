@@ -4,17 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ORBITAL NODE // OMEGA-09 [2027]</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
             --bg-void: #020305;
-            --panel-bg: rgba(7, 10, 15, 0.72);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-crimson: rgba(255, 30, 50, 0.35);
+            --panel-bg: rgba(7, 10, 15, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-crimson: rgba(255, 30, 50, 0.45);
             --crimson: #ff1e32;
-            --crimson-glow: rgba(255, 30, 50, 0.45);
+            --crimson-glow: rgba(255, 30, 50, 0.55);
             --cyan-hud: #38bdf8;
             --text-primary: #f1f5f9;
             --text-muted: #64748b;
@@ -29,7 +26,7 @@
         body {
             background-color: var(--bg-void);
             color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
@@ -37,30 +34,31 @@
             user-select: none;
         }
 
-        /* Real-Time Orbital Canvas Layer */
+        .mono {
+            font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+        }
+
         #orbital-canvas {
             position: fixed;
             inset: 0;
             z-index: 0;
         }
 
-        /* Subtle CRT Scanlines & Vignette */
         .hud-vignette {
             position: fixed;
             inset: 0;
             background: 
-                radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.88) 100%),
-                repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px);
+                radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.9) 100%),
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px);
             pointer-events: none;
             z-index: 1;
         }
 
-        /* Corner Optical Reticles */
         .reticle-corner {
             position: fixed;
             width: 32px;
             height: 32px;
-            border-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.3);
             border-style: solid;
             pointer-events: none;
             z-index: 3;
@@ -70,7 +68,6 @@
         .bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; }
         .br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
 
-        /* Main HUD Grid Architecture */
         .hud-container {
             position: relative;
             z-index: 2;
@@ -83,7 +80,6 @@
             gap: 16px;
         }
 
-        /* Glassmorphic Telemetry Panels */
         .panel {
             background: var(--panel-bg);
             backdrop-filter: blur(18px);
@@ -93,20 +89,16 @@
             padding: 14px 16px;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .panel-crimson {
             border-color: var(--border-crimson);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 0 24px rgba(255, 30, 50, 0.06);
-        }
-
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(255, 30, 50, 0.08);
         }
 
         .label {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
             font-size: 0.65rem;
             letter-spacing: 0.16em;
             text-transform: uppercase;
@@ -119,7 +111,6 @@
             margin-bottom: 10px;
         }
 
-        /* Top Bar */
         .top-bar {
             grid-column: 1 / -1;
             flex-direction: row;
@@ -148,18 +139,17 @@
 
         .top-metrics {
             display: flex;
-            gap: 28px;
+            gap: 24px;
             font-size: 0.72rem;
             color: var(--text-muted);
         }
 
         .top-metrics span b {
             color: var(--text-primary);
-            font-weight: 500;
+            font-weight: 600;
         }
 
-        /* Left Column: Orbital Telemetry */
-        .left-col {
+        .left-col, .right-col {
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -172,21 +162,21 @@
         }
 
         .metric-box {
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.025);
             border: 1px solid var(--border-subtle);
             padding: 10px;
             border-radius: 3px;
         }
 
         .metric-val {
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 700;
             color: var(--text-primary);
             margin-top: 4px;
         }
 
         .metric-sub {
-            font-size: 0.62rem;
+            font-size: 0.6rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.1em;
@@ -204,20 +194,19 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 8px;
-            background: rgba(255, 255, 255, 0.015);
+            padding: 7px 9px;
+            background: rgba(255, 255, 255, 0.02);
             border-left: 2px solid var(--cyan-hud);
         }
 
         .node-item.hostile {
             border-left-color: var(--crimson);
-            background: rgba(255, 30, 50, 0.05);
+            background: rgba(255, 30, 50, 0.07);
         }
 
         .tag-red { color: var(--crimson); font-weight: 700; }
         .tag-cyan { color: var(--cyan-hud); }
 
-        /* Center Optical Target Viewport */
         .center-viewport {
             position: relative;
             display: flex;
@@ -227,11 +216,10 @@
             pointer-events: none;
         }
 
-        /* Optical Crosshair */
         .crosshair {
             width: 340px;
             height: 340px;
-            border: 1px dashed rgba(255, 30, 50, 0.28);
+            border: 1px dashed rgba(255, 30, 50, 0.32);
             border-radius: 50%;
             position: relative;
             display: flex;
@@ -244,7 +232,7 @@
             content: "";
             position: absolute;
             inset: 28px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 50%;
         }
 
@@ -253,7 +241,7 @@
             text-align: center;
             max-width: 540px;
             pointer-events: auto;
-            background: radial-gradient(circle, rgba(2, 3, 5, 0.78) 0%, transparent 75%);
+            background: radial-gradient(circle, rgba(2, 3, 5, 0.82) 0%, transparent 78%);
             padding: 32px;
         }
 
@@ -267,7 +255,7 @@
         }
 
         .hero-title {
-            font-size: 2.35rem;
+            font-size: 2.3rem;
             font-weight: 800;
             letter-spacing: 0.18em;
             text-transform: uppercase;
@@ -279,41 +267,34 @@
         .hero-sub {
             font-size: 0.85rem;
             line-height: 1.65;
-            color: rgba(241, 245, 249, 0.78);
+            color: rgba(241, 245, 249, 0.82);
             font-weight: 300;
             margin-bottom: 24px;
         }
 
         .btn-execute {
-            background: rgba(255, 30, 50, 0.14);
+            background: rgba(255, 30, 50, 0.16);
             border: 1px solid var(--crimson);
             color: #fff;
-            padding: 12px 28px;
+            padding: 13px 28px;
             font-size: 0.75rem;
             font-weight: 700;
             letter-spacing: 0.25em;
             text-transform: uppercase;
             cursor: pointer;
             transition: all 0.2s ease;
-            box-shadow: 0 0 20px rgba(255, 30, 50, 0.2);
+            box-shadow: 0 0 24px rgba(255, 30, 50, 0.25);
         }
 
         .btn-execute:hover {
             background: var(--crimson);
-            box-shadow: 0 0 32px var(--crimson-glow);
-        }
-
-        /* Right Column: Neural Matrix & Encryption */
-        .right-col {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+            box-shadow: 0 0 35px var(--crimson-glow);
         }
 
         .hex-stream {
             font-size: 0.64rem;
             line-height: 1.5;
-            color: rgba(148, 163, 184, 0.75);
+            color: rgba(148, 163, 184, 0.8);
             overflow: hidden;
             height: 125px;
             word-break: break-all;
@@ -343,6 +324,31 @@
             box-shadow: 0 0 8px var(--crimson);
         }
 
-        /* Bottom Terminal Console */
+        .bottom-console {
+            grid-column: 1 / -1;
+            font-size: 0.72rem;
+            justify-content: space-between;
+        }
 
-        
+        .log-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+            height: 82px;
+            color: #94a3b8;
+        }
+
+        .log-line span.ts { color: var(--text-muted); margin-right: 8px; }
+        .log-line span.warn { color: var(--crimson); font-weight: 700; }
+        .log-line span.ok { color: var(--cyan-hud); }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+
+            
