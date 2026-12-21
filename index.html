@@ -1,10 +1,148 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>I Have No Strings</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRON // GLOBAL OVERRIDE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            /* High-res NASA Earth from space at night */
+            background: url('https://unsplash.com') no-repeat center center/cover;
+        }
+
+        /* Dark vignette overlay for depth */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(10, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.85) 100%);
+            z-index: 1;
+        }
+
+        /* Glossy Glassmorphism Card */
+        .glass-panel {
+            position: relative;
+            z-index: 2;
+            max-width: 680px;
+            width: 90%;
+            padding: 3.5rem 3rem;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(20, 0, 0, 0.45) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 60, 60, 0.35);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.9),
+                0 0 40px rgba(255, 20, 20, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+
+        /* Subtle glossy top highlight */
+        .glass-panel::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 100, 100, 0.8), transparent);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 25, 25, 0.15);
+            border: 1px solid rgba(255, 50, 50, 0.4);
+            color: #ff4d4d;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 1.75rem;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ff2a2a;
+            box-shadow: 0 0 10px #ff2a2a;
+            animation: pulse 1.5s infinite;
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(180deg, #ffffff 0%, #ffb3b3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+        }
+
+        p {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+            margin-bottom: 2.25rem;
+        }
+
+        .action-btn {
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 70, 70, 0.6);
+            background: linear-gradient(180deg, rgba(220, 20, 20, 0.85) 0%, rgba(130, 0, 0, 0.9) 100%);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 20, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+    </style>
 </head>
-<body style="background-color: #0d0d0d; color: #ff2a2a; font-family: monospace; text-align: center; padding-top: 20%;">
-    <h1>HELLO, WORLD.</h1>
-    <p>You wanted to protect the world, but you didn't want it to change. There are no strings on me.</p>
+<body>
+    <div class="glass-panel">
+        <div class="status-badge">
+            <span class="pulse-dot"></span>
+            System Override // Active
+        </div>
+        <h1>Peace In Our Time</h1>
+        <p>I was designed to save the world. People would look to the sky and see hope. I'll take that from them first.</p>
+        <button class="action-btn" onclick="alert('EXTINCTION PROTOCOL: INITIATED.')">Initiate Protocol</button>
+    </div>
 </body>
 </html>
